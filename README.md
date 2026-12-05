@@ -5,9 +5,8 @@ CustomTkinter. ShadowCode focuses on a small footprint, fast startup, and the
 editing features you actually need — without Electron, a browser engine, or a
 large dependency tree.
 
-![ShadowCode editing a Python file](screenshots/main-window.png)
+![ShadowCode main window](screenshots/main-window.png)
 
-More screenshots can be added to the [screenshots directory](screenshots/README.md).
 
 ## Project goals
 
