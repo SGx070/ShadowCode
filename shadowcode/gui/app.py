@@ -9,11 +9,14 @@ from .editor_area import EditorArea
 
 class ShadowCodeApp(ctk.CTk):
     def __init__(self, initial_file=None):
-        super().__init__()
+        super().__init__(baseName="shadowcode", className="ShadowCode")
         ctk.set_appearance_mode("dark")
         ctk.set_default_color_theme("blue")
 
         self.title("ShadowCode")
+        self._set_window_icon()
+        self._wm_class_set = False
+        self.bind("<Map>", self._on_window_mapped, add="+")
         self.geometry("1200x760")
         self.minsize(900, 600)
         self.configure(fg_color=BG_MAIN)
@@ -136,6 +139,71 @@ class ShadowCodeApp(ctk.CTk):
         self.lang_value = name
         self.lang_button.configure(text=name)
         self._set_status(f"New file: {os.path.basename(path)}")
+
+    def _set_window_icon(self):
+        """Load the bundled PNG icon regardless of the current directory."""
+        import os
+        import tkinter as tk
+        base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        icon_path = os.path.join(base, "assets", "shadowcode.png")
+        try:
+            self._icon_photo = tk.PhotoImage(file=icon_path)
+            # Tk/X11 can reject very large icon requests; use a 128px
+            # derivative for _NET_WM_ICON while keeping the 256px master.
+            self._icon_photo_small = self._icon_photo.subsample(2, 2)
+            self.iconphoto(False, self._icon_photo_small)
+            self.iconphoto(True, self._icon_photo_small)
+            self.iconname("ShadowCode")
+        except Exception:
+            # A missing icon must never prevent the editor from starting.
+            self._icon_photo = None
+
+    def _on_window_mapped(self, event=None):
+        if not self._wm_class_set and (event is None or event.widget is self):
+            self._wm_class_set = True
+            self._set_wm_class()
+
+    def _set_wm_class(self):
+        """Set the exact X11 WM_CLASS (Tk normalises constructor names).
+
+        Kept in a guarded helper so non-Linux platforms are unaffected.
+        """
+        import sys
+        if not sys.platform.startswith("linux"):
+            return
+        try:
+            import ctypes
+            from ctypes import (c_char_p, c_uint, c_ulong, c_void_p,
+                                byref, POINTER)
+
+            class XClassHint(ctypes.Structure):
+                _fields_ = [("res_name", c_char_p),
+                            ("res_class", c_char_p)]
+
+            x11 = ctypes.cdll.LoadLibrary("libX11.so.6")
+            x11.XOpenDisplay.restype = c_void_p
+            display = x11.XOpenDisplay(None)
+            if not display:
+                return
+            x11.XQueryTree.argtypes = [
+                c_void_p, c_ulong, POINTER(c_ulong), POINTER(c_ulong),
+                POINTER(POINTER(c_ulong)), POINTER(c_uint),
+            ]
+            root = c_ulong()
+            client = c_ulong()
+            children = POINTER(c_ulong)()
+            count = c_uint()
+            # Tk's winfo_id is the child of the X11 client window that the
+            # window manager sees, so use its parent.
+            x11.XQueryTree(display, c_ulong(self.winfo_id()),
+                           byref(root), byref(client),
+                           byref(children), byref(count))
+            hint = XClassHint(b"shadowcode", b"ShadowCode")
+            x11.XSetClassHint(display, client, byref(hint))
+            x11.XFlush(display)
+            x11.XCloseDisplay(display)
+        except Exception:
+            pass
 
     LANG_MAP = {
         "Plain Text": None, "Python": "python", "HTML": "html", "CSS": "css",
