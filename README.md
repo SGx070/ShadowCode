@@ -1,4 +1,10 @@
+<div align="center">
+
+![ShadowCode icon](assets/shadowcode.png)
+
 # ShadowCode
+
+</div>
 
 A lightweight, dark-themed desktop code editor for Linux, built with Python and
 CustomTkinter. ShadowCode focuses on a small footprint, fast startup, and the
