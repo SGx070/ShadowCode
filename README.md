@@ -232,6 +232,17 @@ These are ideas, not promises or released features:
 - Packaging as a `.deb` or Flatpak for easier installation.
 - Exploratory Windows and macOS support.
 
+## Contributors
+
+- **SGx070** – Creator and maintainer of ShadowCode.
+
+## AI Development Assistance
+
+- **OpenCode** – Assisted with code implementation, debugging, feature development and documentation.
+- **DeepSeek V4.1 Flash Free** – Provided AI coding assistance through OpenCode.
+
+All AI-assisted changes were reviewed, adapted and tested as part of the development process.
+
 ## Contributing
 
 Contributions are welcome. Before opening a pull request:
